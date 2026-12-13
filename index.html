@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
+<title>Merry Christmas · 圣诞快乐</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#050b18;color:#f4f8ff;font-family:Georgia,"Noto Serif SC",serif}
+body{background:radial-gradient(ellipse at 50% 42%,#142b4c 0,#091426 43%,#030711 100%)}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+.greeting{position:fixed;z-index:2;top:7.5%;left:0;width:100%;text-align:center;pointer-events:none;text-shadow:0 0 18px #8fcaff,0 2px 22px #000}
+h1{margin:0;font-size:clamp(25px,6vw,48px);font-weight:400;letter-spacing:.12em;color:#f4f8ff}
+p{margin:10px 0 0;font-size:clamp(15px,3.6vw,22px);letter-spacing:.42em;color:#d8eaff}
+.hint{position:fixed;bottom:5%;width:100%;text-align:center;color:#a8c4e8;font:11px/1.5 system-ui;letter-spacing:.2em;opacity:.7;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-label="闪耀的粒子圣诞树动画"></canvas>
+<div class="greeting"><h1>Merry Christmas</h1><p>圣诞快乐</p></div>
+<div class="hint">✦ 让圣诞的祝福点亮这个冬天 ✦</div>
+<script>
+(()=>{const c=document.getElementById('scene'),ctx=c.getContext('2d');let w,h,dpr,pts=[],snow=[],t=0;
+function resize(){dpr=Math.min(devicePixelRatio||1,2);w=innerWidth;h=innerHeight;c.width=w*dpr;c.height=h*dpr;c.style.width=w+'px';c.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);make()}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function make(){pts=[];snow=[];const count=Math.min(1900,Math.floor(w*h/420));for(let i=0;i<count;i++){let y=Math.random(),a=rnd(0,Math.PI*2),r=(1-y)*(.16+Math.random()*.84);pts.push({y,a,r,s:rnd(.45,1.8),p:rnd(0,6.28),gold:Math.random()<.12})}for(let i=0;i<Math.min(130,Math.floor(w/3));i++)snow.push({x:rnd(0,w),y:rnd(0,h),v:rnd(.25,1.1),r:rnd(.5,2),d:rnd(-.35,.35)})}
+function draw(){t+=.008;ctx.clearRect(0,0,w,h);const cx=w/2,top=h*.23,base=Math.min(h*.79,top+Math.min(h*.53,w*.78)),height=base-top,scale=Math.min(w*.39,height*.72);
+let glow=ctx.createRadialGradient(cx,base-height*.48,2,cx,base-height*.48,scale*1.5);glow.addColorStop(0,'rgba(85,155,230,.17)');glow.addColorStop(1,'rgba(20,55,100,0)');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+ctx.save();ctx.globalCompositeOperation='lighter';
+for(const q of pts){let y=q.y,angle=q.a+t*(.25+y*.4),rad=(1-y)*scale*q.r;let x=cx+Math.cos(angle)*rad,yy=top+y*height+Math.sin(angle)*rad*.18;let alpha=.35+.55*(.5+.5*Math.sin(t*2+q.p));ctx.beginPath();ctx.fillStyle=q.gold?'rgba(255,218,151,'+alpha+')':'rgba(174,218,255,'+alpha+')';ctx.shadowBlur=q.s*7;ctx.shadowColor=q.gold?'#ffd99a':'#91caff';ctx.arc(x,yy,q.s,0,Math.PI*2);ctx.fill()}
+ctx.shadowBlur=0;
+for(let k=0;k<3;k++){let y=.27+k*.23,rr=(1-y)*scale*.96;ctx.beginPath();for(let j=0;j<=180;j++){let a=j/180*Math.PI*2+t*.45+k*.9,x=cx+Math.cos(a)*rr,y2=top+y*height+Math.sin(a)*rr*.18;if(j===0)ctx.moveTo(x,y2);else ctx.lineTo(x,y2)}ctx.strokeStyle='rgba(170,220,255,.42)';ctx.lineWidth=1.1;ctx.stroke()}
+ctx.restore();
+const sx=cx,sy=top-5;ctx.save();ctx.translate(sx,sy);ctx.rotate(t*.12);ctx.shadowBlur=22;ctx.shadowColor='#ffe6a5';ctx.fillStyle='#fff0c4';ctx.beginPath();for(let i=0;i<10;i++){let a=-Math.PI/2+i*Math.PI/5,r=i%2?7:17;ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}ctx.closePath();ctx.fill();ctx.restore();
+ctx.save();ctx.strokeStyle='rgba(255,213,225,.78)';ctx.shadowBlur=14;ctx.shadowColor='#f6a9c7';ctx.lineWidth=2;ctx.beginPath();let hx=cx,hy=top+height*.43;ctx.moveTo(hx,hy+9);ctx.bezierCurveTo(hx-34,hy-14,hx-18,hy-30,hx,hy-12);ctx.bezierCurveTo(hx+18,hy-30,hx+34,hy-14,hx,hy+9);ctx.stroke();ctx.restore();
+for(const f of snow){f.y+=f.v;f.x+=f.d+Math.sin(t+f.y*.01)*.25;if(f.y>h+4){f.y=-4;f.x=rnd(0,w)}ctx.beginPath();ctx.fillStyle='rgba(225,240,255,.7)';ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill()}
+requestAnimationFrame(draw)}
+addEventListener('resize',resize);resize();draw()})();
+</script>
+</body>
+</html>
